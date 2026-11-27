@@ -1,0 +1,8 @@
+    /* Cores principais */
+    --cor-cinza: #737373;
+    --cor-preto: #000000;
+    --cor-branco: #ffffff;
+
+    /* Tipografia */
+    --fonte-marca: "Boldonse", sans-serif;
+    --fonte-texto: "Montserrat", sans-serif;
