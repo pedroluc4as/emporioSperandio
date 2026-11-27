@@ -53,7 +53,7 @@ emporioSperandio/
 
 ## Licença
 
-Defina a licença do projeto.
+
 
 ## Autor
 
