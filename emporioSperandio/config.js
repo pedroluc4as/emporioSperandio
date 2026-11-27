@@ -9,7 +9,7 @@
 // 3. Salve o arquivo e suba na hospedagem junto com o index.html
 // ============================================
 
-const ACHADINHOS = {
+const EMPORIOSPERANDIO = {
   planilha_configuracoes: "https://docs.google.com/spreadsheets/d/1ye9eE5rTfGpfXn_t-eecJ35fxOVb597H6eIHcW13DHA/edit?usp=sharing",
   planilha_catalogo: "https://docs.google.com/spreadsheets/d/1ye9eE5rTfGpfXn_t-eecJ35fxOVb597H6eIHcW13DHA/edit?usp=sharing",
   registrar_cliques: "https://docs.google.com/spreadsheets/d/1ye9eE5rTfGpfXn_t-eecJ35fxOVb597H6eIHcW13DHA/edit?usp=sharing",

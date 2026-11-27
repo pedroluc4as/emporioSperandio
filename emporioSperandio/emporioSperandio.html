@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Carregando... — Planiloja Achadinhos</title>
+  <title>Carregando... — Empório Sperandio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
@@ -1339,7 +1339,7 @@
   <!-- Loading -->
   <div class="loading-screen" id="loadingScreen">
     <div class="loading-spinner"></div>
-    <div class="loading-text">Carregando achadinhos...</div>
+    <div class="loading-text">Carregando ofertas...</div>
   </div>
 
   <!-- Error -->
@@ -1362,7 +1362,7 @@
           <path stroke-linecap="round" stroke-linejoin="round"
             d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
         </svg>
-        <input type="text" placeholder="Buscar achadinhos..." id="searchInput" oninput='filterProducts(); document.getElementById("searchClear").classList.toggle("show", this.value.length > 0);'>
+        <input type="text" placeholder="Buscar ofertas..." id="searchInput" oninput='filterProducts(); document.getElementById("searchClear").classList.toggle("show", this.value.length > 0);'>
         <button type="button" class="search-clear" id="searchClear" onclick="clearSearch()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:var(--gray-200);border:none;width:20px;height:20px;border-radius:50%;font-size:0.7rem;color:var(--gray-600);cursor:pointer;align-items:center;justify-content:center;padding:0;line-height:1">✕</button>
       </div>
       <div class="header-actions">
@@ -1388,7 +1388,7 @@
       <div class='products-grid' id='featuredGrid'></div>
     </div>
     <div class="section-header">
-      <h2 class="section-title" id="sectionTitle">Todos os Achadinhos</h2>
+      <h2 class="section-title" id="sectionTitle">Todos as ofertas</h2>
       <span class="product-count" id="productCount"></span>
     </div>
     <div class="products-grid" id="productsGrid"></div>
@@ -1453,7 +1453,7 @@
 
   <script>
     // ============================================
-    // APP ENGINE — Planiloja Achadinhos
+    // APP ENGINE — Empório Sperandio
     // ============================================
 
     // State
@@ -1498,7 +1498,7 @@
     // LOAD CONFIG FROM SHEETS
     // ============================================
     async function loadConfig() {
-      const res = await fetch(ACHADINHOS.planilha_configuracoes + '&_t=' + Date.now(), { cache: 'no-store' });
+      const res = await fetch(EMPORIOSPERANDIO.planilha_configuracoes + '&_t=' + Date.now(), { cache: 'no-store' });
       const text = await res.text();
       const rows = parseCSV(text);
 
@@ -1538,7 +1538,7 @@
         else if (field === 'CNPJ') cfg.cnpj = val;
         else if (field === 'ENDERECO' || field === 'ENDEREÇO' || field === 'ENDERECO DA LOJA' || field === 'ENDEREÇO DA LOJA') cfg.endereco = val;
         else if (field === 'EMAIL' || field === 'EMAIL DE CONTATO') cfg.email = val;
-        // Novos campos — Achadinhos
+        // Novos campos — EMPORIOSPERANDIO
         else if (field === 'CANAL WHATSAPP') cfg.canalWhatsapp = val;
         else if (field === 'CANAL TELEGRAM') cfg.canalTelegram = val;
         else if (field === 'BOTÃO CANAL FLUTUANTE' || field === 'BOTAO CANAL FLUTUANTE') cfg.botaoCanalFlutuante = val.toUpperCase() === 'SIM';
@@ -1556,7 +1556,7 @@
     // LOAD CATÁLOGO FROM SHEETS
     // ============================================
     async function loadCatalogo() {
-      const res = await fetch(ACHADINHOS.planilha_catalogo + '&_t=' + Date.now(), { cache: 'no-store' });
+      const res = await fetch(EMPORIOSPERANDIO.planilha_catalogo + '&_t=' + Date.now(), { cache: 'no-store' });
       const text = await res.text();
       const rows = parseCSV(text);
 
@@ -1620,7 +1620,7 @@
     // ============================================
     function applyConfig() {
       // Title
-      document.title = CONFIG.tituloSite || (CONFIG.storeName ? CONFIG.storeName + ' — Achadinhos' : 'Promoções');
+      document.title = CONFIG.tituloSite || (CONFIG.storeName ? CONFIG.storeName + ' — EMPORIOSPERANDIO' : 'Promoções');
       if (CONFIG.descricaoSite) {
         var metaDesc = document.querySelector('meta[name="description"]');
         if (!metaDesc) { metaDesc = document.createElement('meta'); metaDesc.name = 'description'; document.head.appendChild(metaDesc); }
@@ -1982,7 +1982,7 @@
     }
 
     function registrarClique(p) {
-      if (typeof ACHADINHOS === 'undefined' || !ACHADINHOS.registrar_cliques) return;
+      if (typeof EMPORIOSPERANDIO === 'undefined' || !EMPORIOSPERANDIO.registrar_cliques) return;
       try {
         var utms = [];
         var params = new URLSearchParams(window.location.search);
@@ -1996,7 +1996,7 @@
           categoria: p.categoria,
           origem: origem
         };
-        var url = ACHADINHOS.registrar_cliques + '?data=' + encodeURIComponent(JSON.stringify(dados));
+        var url = EMPORIOSPERANDIO.registrar_cliques + '?data=' + encodeURIComponent(JSON.stringify(dados));
         fetch(url, { mode: 'no-cors' });
       } catch (err) {
         console.log('Erro ao registrar clique:', err);
@@ -2033,7 +2033,7 @@
     // HELPERS
     // ============================================
     function salvarClique(produto, categoria, plataforma) {
-      if (!ACHADINHOS.registrar_cliques) return;
+      if (!EMPORIOSPERANDIO.registrar_cliques) return;
 
       if (!window._cliquesRegistrados) window._cliquesRegistrados = {};
       var chave = produto + '_' + plataforma;
@@ -2051,7 +2051,7 @@
           plataforma: plataforma
         };
         var img = new Image();
-        img.src = ACHADINHOS.registrar_cliques + '?data=' + encodeURIComponent(JSON.stringify(dados));
+        img.src = EMPORIOSPERANDIO.registrar_cliques + '?data=' + encodeURIComponent(JSON.stringify(dados));
       } catch (err) {}
     }
     function clearSearch() {
@@ -2289,7 +2289,7 @@
         document.getElementById("loadingScreen").classList.add("hidden");
         setTimeout(() => document.getElementById("loadingScreen").remove(), 500);
       } catch (err) {
-        console.error("Planiloja Achadinhos Error:", err);
+        console.error("Empório Sperandio Error:", err);
         document.getElementById("loadingScreen").style.display = "none";
         document.getElementById("errorScreen").classList.add("show");
       }
