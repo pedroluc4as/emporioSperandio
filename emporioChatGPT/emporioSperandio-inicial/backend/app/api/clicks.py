@@ -24,13 +24,26 @@ def register_click(
             detail="O nome do produto não pode ficar vazio.",
         )
 
-    parsed_url = urlsplit(payload.destination_url)
-    if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
+
+    try:
+        parsed_url = urlsplit(payload.destination_url)
+
+        valid_url = (
+            parsed_url.scheme.lower() in {"http", "https"}
+            and bool(parsed_url.hostname)
+        )
+        # Acessar a porta também valida valores inválidos.
+        _ = parsed_url.port
+
+    except ValueError:
+        valid_url = False
+
+    if not valid_url:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="O link de destino precisa ser uma URL HTTP ou HTTPS válida.",
         )
-
+   
     if payload.product_id is not None:
         product = db.get(Product, payload.product_id)
         if product is None:

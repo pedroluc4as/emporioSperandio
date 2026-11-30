@@ -87,22 +87,34 @@ def require_admin_access(
     request: Request,
     x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
 ) -> None:
-    """Accept an authenticated browser session or the legacy developer API key."""
-    if x_admin_key is not None:
-        if settings.admin_api_key and secrets.compare_digest(x_admin_key, settings.admin_api_key):
+    """Accept the legacy API key only in development; use browser sessions otherwise."""
+
+    if settings.app_env.strip().lower() == "development" and x_admin_key is not None:
+        if settings.admin_api_key and secrets.compare_digest(
+            x_admin_key,
+            settings.admin_api_key,
+        ):
             return
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Chave administrativa inválida",
         )
 
-    session = verify_admin_session_token(request.cookies.get(SESSION_COOKIE_NAME))
+    session = verify_admin_session_token(
+        request.cookies.get(SESSION_COOKIE_NAME)
+    )
+
     if session is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Autenticação administrativa necessária",
         )
-    if request.method not in {"GET", "HEAD", "OPTIONS"} and request.headers.get("X-Admin-Request") != "1":
+
+    if (
+        request.method not in {"GET", "HEAD", "OPTIONS"}
+        and request.headers.get("X-Admin-Request") != "1"
+    ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Cabeçalho de proteção da sessão ausente.",
