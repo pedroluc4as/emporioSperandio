@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel administrativo | Empório Sperandio</title>
+  <link rel="stylesheet" href="/admin-assets/admin.css">
+  <script src="/admin-assets/admin.js" defer></script>
+</head>
+<body>
+  <main id="loginScreen" class="login-screen">
+    <section class="login-card">
+      <div class="brand-mark">ES</div>
+      <p class="eyebrow">EMPÓRIO SPERANDIO</p>
+      <h1>Bem-vindo de volta</h1>
+      <p class="muted">Entre para administrar sua loja.</p>
+      <form id="loginForm" class="stack">
+        <label for="loginUsername">Usuário</label>
+        <input id="loginUsername" name="username" autocomplete="username" required maxlength="120" placeholder="Seu usuário">
+        <label for="loginPassword">Senha</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+        <p id="loginError" class="form-error" role="alert"></p>
+        <button class="button primary full" type="submit">Entrar no painel</button>
+      </form>
+      <p class="login-foot muted">Acesso restrito à administração da loja.</p>
+    </section>
+  </main>
+
+  <div id="appScreen" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/admin" aria-label="Empório Sperandio, painel">
+        <span class="brand-mark small">ES</span>
+        <span><strong>Empório Sperandio</strong><small>PAINEL ADMINISTRATIVO</small></span>
+      </a>
+      <nav class="side-nav" aria-label="Navegação principal">
+        <button class="nav-link active" data-view="overview"><span>◫</span> Visão geral</button>
+        <button class="nav-link" data-view="products"><span>▤</span> Produtos</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <a class="store-link" href="/" target="_blank" rel="noopener">↗ Visualizar loja</a>
+        <div class="account-row"><span class="avatar">A</span><span class="account-copy"><strong id="currentUsername">Administrador</strong><small>Administrador</small></span></div>
+        <button id="logoutButton" class="logout-button">Sair do painel</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><p class="eyebrow">ÁREA ADMINISTRATIVA</p><h1 id="pageTitle">Visão geral</h1></div>
+        <a class="button subtle" href="/" target="_blank" rel="noopener">Abrir loja ↗</a>
+      </header>
+
+      <section id="overviewView" class="view-section">
+        <div class="welcome-row"><div><h2>Resumo da sua loja</h2><p class="muted">Acompanhe os principais números do Empório.</p></div><button id="overviewNewProduct" class="button primary">＋ Novo produto</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">▤</span><p>Total de produtos</p><strong id="statProducts">—</strong><small>Produtos cadastrados</small></article>
+          <article class="stat-card"><span class="stat-icon green">✓</span><p>Ofertas ativas</p><strong id="statActive">—</strong><small>Visíveis na vitrine</small></article>
+          <article class="stat-card"><span class="stat-icon amber">★</span><p>Em destaque</p><strong id="statFeatured">—</strong><small>Ofertas em evidência</small></article>
+          <article class="stat-card"><span class="stat-icon violet">↗</span><p>Cliques nos links</p><strong id="statClicks">—</strong><small id="statClicksPeriod">— nos últimos 30 dias</small></article>
+        </div>
+        <section class="panel-card"><div class="section-heading"><div><h2>Produtos recentes</h2><p class="muted">Acesse rapidamente os itens cadastrados.</p></div><button class="text-button" data-go-products>Ver todos →</button></div><div id="recentProducts" class="recent-list"><div class="loading-line">Carregando produtos…</div></div></section>
+      </section>
+
+      <section id="productsView" class="view-section" hidden>
+        <div class="welcome-row"><div><h2>Gerenciar produtos</h2><p class="muted">Cadastre, edite, ative ou remova ofertas da vitrine.</p></div><button id="newProductButton" class="button primary">＋ Novo produto</button></div>
+        <section class="panel-card">
+          <div class="table-toolbar"><div class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Buscar por nome ou plataforma" aria-label="Buscar produtos"></div><button id="refreshProducts" class="button subtle">Atualizar ↻</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Plataforma</th><th>Preço</th><th>Status</th><th>Destaque</th><th class="actions-head">Ações</th></tr></thead><tbody id="productsTable"><tr><td colspan="6" class="empty-cell">Carregando produtos…</td></tr></tbody></table></div>
+          <p id="productCountLabel" class="table-foot muted"></p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="productDialog" class="product-dialog">
+    <form id="productForm" method="dialog">
+      <div class="dialog-header"><div><p class="eyebrow">CATÁLOGO DA LOJA</p><h2 id="productDialogTitle">Novo produto</h2><p class="muted">Preencha os dados da oferta. Você poderá editar depois.</p></div><button type="button" class="icon-button" data-close-dialog aria-label="Fechar">×</button></div>
+      <div class="form-grid">
+        <div class="field span-2"><label for="productName">Nome do produto *</label><input id="productName" required maxlength="220" placeholder="Ex.: Samsung Galaxy S25 256GB"></div>
+        <div class="field"><label for="productType">Tipo</label><select id="productType"><option value="PHYSICAL">Produto físico</option><option value="DIGITAL">Produto digital</option></select></div>
+        <div class="field"><label for="productPlatform">Loja / plataforma</label><input id="productPlatform" maxlength="100" placeholder="Mercado Livre, Amazon…"></div>
+        <div class="field"><label for="productCategory">Categoria</label><div class="inline-field"><select id="productCategory"><option value="">Sem categoria</option></select><button type="button" id="addCategoryButton" class="button subtle compact" title="Criar categoria">＋</button></div></div>
+        <div class="field"><label for="productSort">Ordem de exibição</label><input id="productSort" type="number" min="0" step="1" value="9999"></div>
+        <div class="field"><label for="productPrice">Preço original (R$) *</label><input id="productPrice" type="number" min="0" step="0.01" required placeholder="5999,00"></div>
+        <div class="field"><label for="productPromo">Preço promocional (R$)</label><input id="productPromo" type="number" min="0" step="0.01" placeholder="3498,30"></div>
+        <div class="field"><label for="productCoupon">Cupom</label><input id="productCoupon" maxlength="100" placeholder="Ex.: PROMO10"></div>
+        <div class="field"><label for="productExpiry">Validade da oferta</label><input id="productExpiry" type="date"></div>
+        <div class="field span-2"><label for="productAffiliate">Link da oferta / afiliado *</label><input id="productAffiliate" type="url" required placeholder="https://..."></div>
+        <div class="field"><label for="productButtonText">Texto do botão</label><input id="productButtonText" maxlength="80" placeholder="Ver oferta na loja"></div>
+        <div class="field"><label for="productVideo">Link de vídeo</label><input id="productVideo" type="url" placeholder="https://youtube.com/..."></div>
+        <div class="field span-2"><label for="productDescription">Descrição</label><textarea id="productDescription" rows="3" placeholder="Informações importantes sobre o produto"></textarea></div>
+        <div class="field span-2"><label for="productImages">Imagens (opcional)</label><textarea id="productImages" rows="2" placeholder="Cole URLs de imagens, uma por linha"></textarea><small class="hint">A importação automática das fotos dos anúncios será adicionada em uma próxima etapa. O produto pode ser cadastrado sem imagem.</small></div>
+        <div class="field check-field"><label><input id="productActive" type="checkbox" checked> Oferta ativa na vitrine</label></div>
+        <div class="field check-field"><label><input id="productFeatured" type="checkbox"> Exibir em destaque</label></div>
+      </div>
+      <p id="productFormError" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="button subtle" data-close-dialog>Cancelar</button><button id="saveProductButton" type="submit" class="button primary">Salvar produto</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

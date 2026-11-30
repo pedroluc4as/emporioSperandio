@@ -1,5 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 from app.api.router import api_router
 from app.core.config import settings
@@ -15,12 +18,28 @@ app.add_middleware(
     allow_origins=settings.cors_origin_list,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "Authorization", "X-Admin-Key"],
 )
 
 app.include_router(api_router, prefix="/api/v1")
 
 
-@app.get("/", tags=["Root"])
-def root() -> dict[str, str]:
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+FRONTEND_INDEX = FRONTEND_DIR / "index.html"
+ADMIN_INDEX = FRONTEND_DIR / "admin" / "index.html"
+app.mount("/admin-assets", StaticFiles(directory=FRONTEND_DIR / "admin" / "assets"), name="admin-assets")
+
+
+@app.get("/", tags=["Frontend"], include_in_schema=False)
+def storefront() -> FileResponse:
+    return FileResponse(FRONTEND_INDEX, media_type="text/html")
+
+
+@app.get("/admin", tags=["Admin UI"], include_in_schema=False)
+def admin_panel() -> FileResponse:
+    return FileResponse(ADMIN_INDEX, media_type="text/html")
+
+
+@app.get("/api-status", tags=["Root"])
+def api_status() -> dict[str, str]:
     return {"project": "Empório Sperandio", "api_docs": "/docs", "status": "running"}

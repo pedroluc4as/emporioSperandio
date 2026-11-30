@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.db.session import get_db
 from app.models import Category, Product, ProductImage
 from app.schemas.products import ProductCreate, ProductUpdate
-from app.core.security import require_admin_key
+from app.core.security import require_admin_access
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
@@ -19,7 +19,9 @@ def serialize_product(product: Product) -> dict:
         "type": product.product_type,
         "platform": product.platform,
         "category": product.category.name if product.category else None,
+        "category_id": product.category_id,
         "subcategory": product.subcategory.name if product.subcategory else None,
+        "subcategory_id": product.subcategory_id,
         "name": product.name,
         "description": product.description,
         "price": str(product.price),
@@ -82,14 +84,22 @@ def validate_categories(
 
 
 def validate_images(images: list) -> None:
-    positions = [image.position for image in images]
+    positions = [
+        image.get("position") if isinstance(image, dict) else image.position
+        for image in images
+    ]
+
+    if any(position is None for position in positions):
+        raise HTTPException(
+            status_code=422,
+            detail="Cada imagem precisa ter uma posição válida",
+        )
 
     if len(positions) != len(set(positions)):
         raise HTTPException(
             status_code=422,
             detail="Cada imagem precisa ter uma posição diferente",
         )
-
 
 def validate_prices(price, promotional_price) -> None:
     if (
@@ -132,7 +142,7 @@ def list_products(db: Session = Depends(get_db)) -> list[dict]:
     "",
     status_code=status.HTTP_201_CREATED,
     summary="Cadastra um produto",
-    dependencies=[Depends(require_admin_key)],
+    dependencies=[Depends(require_admin_access)],
 )
 def create_product(
     payload: ProductCreate,
@@ -165,7 +175,7 @@ def create_product(
 @router.patch(
     "/{product_id}",
     summary="Atualiza um produto",
-    dependencies=[Depends(require_admin_key)],
+    dependencies=[Depends(require_admin_access)],
 )
 def update_product(
     product_id: int,
@@ -176,6 +186,7 @@ def update_product(
     data = payload.model_dump(exclude_unset=True)
 
     images = data.pop("images", None)
+
     if "images" in payload.model_fields_set and images is None:
         raise HTTPException(
             status_code=422,
@@ -217,6 +228,8 @@ def update_product(
 
     if images is not None:
         product.images.clear()
+        db.flush()
+
         for image in images:
             product.images.append(ProductImage(**image))
 
@@ -236,7 +249,7 @@ def update_product(
     "/{product_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Exclui um produto",
-    dependencies=[Depends(require_admin_key)],
+    dependencies=[Depends(require_admin_access)],
 )
 def delete_product(
     product_id: int,
