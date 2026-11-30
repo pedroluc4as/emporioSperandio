@@ -14,6 +14,7 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+legacy/
 
 # Backups locais do banco (podem conter dados pessoais/comerciais)
 backups/

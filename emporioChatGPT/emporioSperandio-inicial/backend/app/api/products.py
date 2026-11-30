@@ -83,7 +83,30 @@ def validate_categories(
         )
 
 
+
 def validate_images(images: list) -> None:
+    if len(images) > 8:
+        raise HTTPException(
+            status_code=422,
+            detail="Um produto pode ter no máximo 8 imagens",
+        )
+
+    positions = [
+        image.get("position") if isinstance(image, dict) else image.position
+        for image in images
+    ]
+
+    if any(position is None or position < 1 for position in positions):
+        raise HTTPException(
+            status_code=422,
+            detail="Cada imagem precisa ter uma posição válida",
+        )
+
+    if len(positions) != len(set(positions)):
+        raise HTTPException(
+            status_code=422,
+            detail="Cada imagem precisa ter uma posição diferente",
+        )
     positions = [
         image.get("position") if isinstance(image, dict) else image.position
         for image in images
