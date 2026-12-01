@@ -1,1 +1,77 @@
+# ==========================================
+# EMPORIO SPERANDIO - GITIGNORE
+# ==========================================
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Backups e versões antigas
+backups/
+**/backups/
+*.bak*
+*.old
+*OLD.js
+
+# Arquivos locais e arquivos compactados
 gitIgnorar/
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+
+# Banco de dados local
+*.sqlite
+*.sqlite3
+*.db
+
+# JavaScript / Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+dist/
+coverage/
+
+# IDE e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Arquivos antigos não utilizados no frontend
+/frontend/page.js
+/frontend/page.css
+/frontend/assets/css/
+/frontend/admin/assets/adminOLD.js
+
+# Arquivos antigos do frontend, durante e após a reorganização
+**/frontend/page.js
+**/frontend/page.css
+**/frontend/assets/css/
+**/frontend/admin/assets/adminOLD.js
+
+# Materiais locais que não fazem parte da aplicação
+/assets/
+/emporioChatGPT/
+
+# Arquivos temporários de editores
+*.kate-swp
+*.swp
+*.swo
+*~
