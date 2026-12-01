@@ -1,0 +1,45 @@
+# Segredos e configurações locais
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Git
+.git
+.gitignore
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Testes e desenvolvimento
+tests/
+requirements-dev.txt
+
+# Backups e arquivos antigos
+backups/
+**/backups/
+*.bak
+*.bak-*
+
+# Banco de dados e scripts administrativos
+database/
+scripts/
+
+# Arquivos que você informou que estão desvinculados
+frontend/page.js
+frontend/page.css
+
+# Outros arquivos desnecessários
+node_modules/
+**/node_modules/
+.DS_Store
+.idea/
+.vscode/

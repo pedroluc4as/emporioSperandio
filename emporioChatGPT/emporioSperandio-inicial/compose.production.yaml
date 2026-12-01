@@ -1,0 +1,123 @@
+name: emporio-sperandio-production
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Configure MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER:?Configure MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Configure MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configure MYSQL_ROOT_PASSWORD}
+      TZ: America/Sao_Paulo
+
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+
+    volumes:
+      - mysql_data_prod:/var/lib/mysql
+      - ./database/init/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./database/init/002_default_settings.sql:/docker-entrypoint-initdb.d/002_default_settings.sql:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping -h 127.0.0.1 -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+    networks:
+      - database_net
+
+  app:
+    image: emporio-sperandio-api:production
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+    init: true
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    environment:
+      APP_ENV: production
+      APP_NAME: Empório Sperandio API
+
+      DATABASE_URL: "mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?charset=utf8mb4"
+
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?Configure ADMIN_USERNAME}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Configure ADMIN_PASSWORD_HASH}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?Configure ADMIN_SESSION_SECRET}
+      ADMIN_SESSION_MINUTES: ${ADMIN_SESSION_MINUTES:-480}
+      ADMIN_COOKIE_SECURE: "true"
+      ADMIN_API_KEY: ""
+
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    expose:
+      - "8000"
+
+    networks:
+      - web_net
+      - database_net
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Configure SITE_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Configure ACME_EMAIL}
+
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+    depends_on:
+      app:
+        condition: service_healthy
+
+    networks:
+      - web_net
+
+networks:
+  web_net:
+    driver: bridge
+
+  database_net:
+    driver: bridge
+    internal: true
+
+volumes:
+  mysql_data_prod:
+    name: emporio-sperandio-mysql-data-production
+
+  caddy_data:
+    name: emporio-sperandio-caddy-data
+
+  caddy_config:
+    name: emporio-sperandio-caddy-config
